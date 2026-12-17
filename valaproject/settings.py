@@ -66,15 +66,19 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 # ValaDeploy does not mount persistent volumes for FRONT/BACK components.
 # Use external S3-compatible storage (e.g. MinIO or S3) for real orders/photos.
 MEDIA_STORAGE = os.environ.get('MEDIA_STORAGE', 'local').lower()
-if os.environ.get('VALADEPLOY_MODE') == '1' and not DEBUG and MEDIA_STORAGE != 's3':
+if os.environ.get('VALADEPLOY_MODE') == '1' and not DEBUG and MEDIA_STORAGE not in {'s3', 'database'}:
     # Le mode local n'est autorisé que si ValaDeploy monte le volume nommé.
     # Le lanceur Docker vérifie physiquement le montage avant migrations.
     if not (MEDIA_STORAGE == 'local' and os.environ.get('VALADEPLOY_LOCAL_MEDIA_VOLUME') == '1'):
-        raise RuntimeError('Production ValaDeploy: médias persistants S3 ou volume local requis.')
+        raise RuntimeError('Production ValaDeploy: stockage média S3, PostgreSQL ou volume local requis.')
 STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
     'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
 }
+if MEDIA_STORAGE == 'database':
+    if DATABASES['default']['ENGINE'] != 'django.db.backends.postgresql':
+        raise RuntimeError('MEDIA_STORAGE=database requiert PostgreSQL.')
+    STORAGES['default'] = {'BACKEND': 'shop.database_storage.DatabaseMediaStorage'}
 if MEDIA_STORAGE == 's3':
     required = ('AWS_STORAGE_BUCKET_NAME', 'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY')
     missing = [name for name in required if not os.environ.get(name)]

@@ -1,7 +1,12 @@
 import uuid
-from django.db import models
 from django.conf import settings
 from django.core.validators import MinValueValidator, MaxValueValidator
+from django.db import models
+
+
+class StoredMedia(models.Model):
+    name = models.CharField(max_length=255, primary_key=True)
+    content = models.BinaryField()
 
 class Category(models.Model):
     name = models.CharField(max_length=90)

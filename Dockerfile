@@ -10,7 +10,7 @@ FROM python:3.13-alpine3.24@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     PATH=/opt/venv/bin:$PATH PYTHONPATH=/app CATALOG_DATA_DIR=/app/data
 WORKDIR /app
-RUN apk upgrade --no-cache \
+RUN apk --no-cache upgrade --available \
  && python -m pip uninstall -y pip \
  && python -c "import shutil; shutil.rmtree('/usr/local/lib/python3.13/ensurepip')" \
  && addgroup -S -g 10001 newarrivals \
